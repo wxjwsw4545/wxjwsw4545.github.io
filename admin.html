@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>yyuu · 网站后台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --paper:#f6f3ec; --paper-2:#efe9dc; --ink:#211d18; --ink-soft:#4a443b;
+    --muted:#7d7668; --line:#d9d0bf; --seal:#a63a2c; --seal-ink:#fdf6ee;
+    --card:#fbf9f4; --shadow:0 18px 44px rgba(60,50,35,.14);
+    --ok:#2e7d4f; --err:#b3261e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#171512; --paper-2:#1f1c18; --ink:#ece5d8; --ink-soft:#c9c0ae;
+      --muted:#968d7c; --line:#3a352c; --seal:#c0503f; --card:#201d19;
+      --shadow:0 18px 44px rgba(0,0,0,.45); --ok:#7bc79a; --err:#f2b8b5;
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    line-height:1.8; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(var(--line) .6px,transparent .7px);
+    background-size:22px 22px;
+  }
+  .wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 24px 80px}
+  header{padding:34px 0 18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .seal{
+    display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+    border-radius:6px;background:var(--seal);color:var(--seal-ink);font-size:19px;font-weight:900;
+    box-shadow:inset 0 0 0 2px rgba(253,246,238,.35);transform:rotate(-3deg);flex:none;
+  }
+  h1{font-size:28px;font-weight:900;letter-spacing:.12em}
+  header p{color:var(--muted);font-size:14px;letter-spacing:.14em;margin-top:4px}
+  header a{color:var(--seal);text-decoration:none}
+  .calli{font-family:"Ma Shan Zheng","Noto Serif SC",serif}
+  .card{
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+    padding:26px 28px;margin-bottom:26px;
+  }
+  .card h2{font-size:20px;font-weight:900;letter-spacing:.14em;margin-bottom:6px}
+  .card h2 .no{color:var(--seal);font-size:13px;letter-spacing:.3em;margin-right:12px}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .hint a{color:var(--seal)}
+  .hint ol{margin:8px 0 8px 22px}
+  .warn{color:var(--seal);font-weight:600}
+  label{display:block;font-size:14px;letter-spacing:.18em;color:var(--ink-soft);margin:16px 0 6px}
+  input[type="text"],input[type="password"],textarea{
+    width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line);border-radius:6px;
+    padding:10px 14px;line-height:1.7;
+  }
+  textarea{resize:vertical;min-height:52px}
+  input:focus,textarea:focus{outline:2px solid var(--seal);outline-offset:1px;border-color:var(--seal)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:640px){.row{grid-template-columns:1fr}}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;min-height:46px;gap:8px;
+    padding:9px 26px;border-radius:999px;font-family:inherit;font-size:15px;letter-spacing:.2em;
+    border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;
+    transition:background .2s,color .2s,border-color .2s;text-decoration:none;
+  }
+  .btn:hover{background:var(--seal);border-color:var(--seal);color:var(--seal-ink)}
+  .btn.solid{background:var(--ink);color:var(--paper)}
+  .btn.seal{background:var(--seal);border-color:var(--seal);color:var(--seal-ink)}
+  .btn.small{min-height:38px;padding:5px 16px;font-size:13.5px;letter-spacing:.14em}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .item{
+    border:1px dashed var(--line);border-radius:8px;padding:18px 20px 8px;margin-bottom:18px;
+    background:var(--paper);
+  }
+  .item-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .item-head b{letter-spacing:.2em}
+  .item-head .ops{display:flex;gap:8px;flex-wrap:wrap}
+  .status{margin-top:16px;font-size:15px;min-height:1.8em}
+  .status.ok{color:var(--ok)}
+  .status.err{color:var(--err)}
+  .status.info{color:var(--muted)}
+  .token-state{font-size:14px;color:var(--muted);margin-top:10px}
+  footer{color:var(--muted);font-size:13.5px;letter-spacing:.18em;text-align:center;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="seal" aria-hidden="true">yy</span>
+      <div>
+        <h1>网站后台</h1>
+        <p>改完点「保存并发布」，网站约 1 分钟后更新 · <a href="./">回到主页</a></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="no">其一</span>连接 GitHub</h2>
+    <div class="hint">
+      <p>保存内容需要一个 GitHub <b>fine-grained token</b>（细粒度令牌），请按下面创建，只给它最小权限：</p>
+      <ol>
+        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>（需先登录 GitHub）；</li>
+        <li>Token name 随便填，如 <code>yyuu-site-admin</code>；Expiration 建议选 90 天；</li>
+        <li>Repository access 选 <b>Only select repositories</b>，只勾选 <b>wxjwsw4545.github.io</b> 这一个仓库；</li>
+        <li>Permissions → Repository permissions 里把 <b>Contents</b> 设为 <b>Read and write</b>，其余保持 No access；</li>
+        <li>点 Generate token，把生成的那串字符复制到下面输入框。</li>
+      </ol>
+      <p><span class="warn">安全说明：</span>token 只保存在你这台浏览器里（localStorage），只会发送给 GitHub 官方接口（api.github.com），不会发到任何其他地方。请不要把 token 发给任何人，也不要在公共电脑上保存。</p>
+    </div>
+    <label for="token">GitHub Token</label>
+    <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+    <p class="token-state" id="token-state"></p>
+    <div class="btn-row">
+      <button class="btn solid" id="btn-save-token" type="button">保存 Token</button>
+      <button class="btn" id="btn-clear-token" type="button">清除 Token</button>
+      <button class="btn seal" id="btn-load" type="button">加载当前内容</button>
+    </div>
+    <p class="status info" id="load-status">没填 token 也可以先加载预览表单，但保存发布必须有 token。</p>
+  </section>
+
+  <form id="editor" autocomplete="off">
+    <section class="card">
+      <h2><span class="no">其二</span>首屏</h2>
+      <div class="row">
+        <div>
+          <label for="hero-hello">问候语（小字）</label>
+          <input type="text" id="hero-hello">
+        </div>
+        <div>
+          <label for="hero-name">名字（大标题）</label>
+          <input type="text" id="hero-name">
+        </div>
+      </div>
+      <label for="hero-calligraphy">题字（书法字）</label>
+      <input type="text" id="hero-calligraphy" class="calli">
+      <label for="hero-intro">简介</label>
+      <textarea id="hero-intro" rows="3"></textarea>
+      <label for="hero-vertical">图片旁竖排文字</label>
+      <input type="text" id="hero-vertical">
+    </section>
+
+    <section class="card">
+      <h2><span class="no">其三</span>关于我</h2>
+      <p class="hint">每段一个输入框，可增删。段落里写 @用户名 会自动变成 GitHub 链接。</p>
+      <div id="about-paragraphs"></div>
+      <div class="btn-row">
+        <button class="btn small" id="btn-add-paragraph" type="button">＋ 添加一段</button>
+      </div>
+      <label for="about-tags">所好标签（用中文或英文逗号分隔）</label>
+      <input type="text" id="about-tags" placeholder="古典诗词，水墨画，影像创作">
+    </section>
+
+    <section class="card">
+      <h2><span class="no">其四</span>项目与近作</h2>
+      <p class="hint">序号（壹贰叁…）会自动生成；右侧小字填两行。</p>
+      <div id="projects-list"></div>
+      <div class="btn-row">
+        <button class="btn small" id="btn-add-project" type="button">＋ 添加项目</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">其五</span>诗词笔记</h2>
+      <p class="hint">每首诗一个标签页；诗句每行一句。</p>
+      <div id="poems-list"></div>
+      <div class="btn-row">
+        <button class="btn small" id="btn-add-poem" type="button">＋ 添加一首诗</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">其六</span>结尾</h2>
+      <label for="closing-calligraphy">结尾题字（书法字）</label>
+      <input type="text" id="closing-calligraphy" class="calli">
+      <label for="closing-text">结尾小字</label>
+      <input type="text" id="closing-text">
+    </section>
+
+    <section class="card">
+      <h2><span class="no">其七</span>发布</h2>
+      <p class="hint">保存会把上面的内容写回 GitHub 仓库的 content.json，GitHub Pages 随后自动重新发布。</p>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn seal" id="btn-publish" type="submit">保存并发布</button>
+      </div>
+      <p class="status info" id="publish-status"></p>
+    </section>
+  </form>
+
+  <footer><span class="calli">岁序更新，万事胜意</span> · yyuu 网站后台</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var OWNER = 'wxjwsw4545';
+  var REPO = 'wxjwsw4545.github.io';
+  var FILE_PATH = 'content.json';
+  var API_URL = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + FILE_PATH;
+  var TOKEN_KEY = 'yyuu-site-admin-token';
+  var currentSha = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function setStatus(id, msg, kind) {
+    var el = $(id);
+    el.textContent = msg || '';
+    el.className = 'status ' + (kind || 'info');
+  }
+
+  function b64encodeUtf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function b64decodeUtf8(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function getToken() {
+    var v = $('token').value.trim();
+    if (v) return v;
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+  function refreshTokenState() {
+    var saved = '';
+    try { saved = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    $('token-state').textContent = saved
+      ? '本浏览器已保存 token（尾号 …' + saved.slice(-4) + '），可直接加载和发布。'
+      : '本浏览器尚未保存 token。';
+  }
+  $('btn-save-token').addEventListener('click', function () {
+    var v = $('token').value.trim();
+    if (!v) { setStatus('load-status', '请先把 token 粘贴到输入框。', 'err'); return; }
+    try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+    $('token').value = '';
+    refreshTokenState();
+    setStatus('load-status', 'Token 已保存在本浏览器。现在点「加载当前内容」。', 'ok');
+  });
+  $('btn-clear-token').addEventListener('click', function () {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    $('token').value = '';
+    refreshTokenState();
+    setStatus('load-status', '已清除本浏览器保存的 token。', 'info');
+  });
+  refreshTokenState();
+
+  function opsHtml() {
+    return '<span class="ops">' +
+      '<button class="btn small" type="button" data-op="up">上移</button>' +
+      '<button class="btn small" type="button" data-op="down">下移</button>' +
+      '<button class="btn small" type="button" data-op="del">删除</button></span>';
+  }
+  function paragraphItem(text) {
+    var div = document.createElement('div');
+    div.className = 'item paragraph-item';
+    div.innerHTML =
+      '<div class="item-head"><b>段落</b>' + opsHtml() + '</div>' +
+      '<textarea rows="3" class="f-paragraph">' + esc(text) + '</textarea>';
+    return div;
+  }
+  function projectItem(p) {
+    p = p || {};
+    var meta = Array.isArray(p.meta) ? p.meta : (p.meta ? [p.meta] : []);
+    var div = document.createElement('div');
+    div.className = 'item project-item';
+    div.innerHTML =
+      '<div class="item-head"><b>项目</b>' + opsHtml() + '</div>' +
+      '<label>标题</label><input type="text" class="f-title" value="' + esc(p.title) + '">' +
+      '<label>描述</label><textarea rows="3" class="f-description">' + esc(p.description) + '</textarea>' +
+      '<div class="row"><div><label>右侧小字 · 第一行</label>' +
+      '<input type="text" class="f-meta1" value="' + esc(meta[0] || '') + '"></div>' +
+      '<div><label>右侧小字 · 第二行</label>' +
+      '<input type="text" class="f-meta2" value="' + esc(meta[1] || '') + '"></div></div>';
+    return div;
+  }
+  function poemItem(p) {
+    p = p || {};
+    var lines = Array.isArray(p.lines) ? p.lines.join('\n') : (p.lines || '');
+    var div = document.createElement('div');
+    div.className = 'item poem-item';
+    div.innerHTML =
+      '<div class="item-head"><b>诗词</b>' + opsHtml() + '</div>' +
+      '<div class="row"><div><label>诗名</label>' +
+      '<input type="text" class="f-title" value="' + esc(p.title) + '"></div>' +
+      '<div><label>作者</label>' +
+      '<input type="text" class="f-author" value="' + esc(p.author) + '"></div></div>' +
+      '<label>诗句（每行一句）</label><textarea rows="4" class="f-lines">' + esc(lines) + '</textarea>' +
+      '<label>读诗小记</label><textarea rows="3" class="f-note">' + esc(p.note) + '</textarea>';
+    return div;
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-op]') : null;
+    if (!btn) return;
+    var item = btn.closest('.item');
+    if (!item) return;
+    var op = btn.getAttribute('data-op');
+    if (op === 'del') {
+      if (confirm('确定删除这一项吗？（点保存并发布后才真正生效）')) item.remove();
+    } else if (op === 'up' && item.previousElementSibling) {
+      item.parentNode.insertBefore(item, item.previousElementSibling);
+    } else if (op === 'down' && item.nextElementSibling) {
+      item.parentNode.insertBefore(item.nextElementSibling, item);
+    }
+  });
+
+  $('btn-add-paragraph').addEventListener('click', function () {
+    $('about-paragraphs').appendChild(paragraphItem(''));
+  });
+  $('btn-add-project').addEventListener('click', function () {
+    $('projects-list').appendChild(projectItem({}));
+  });
+  $('btn-add-poem').addEventListener('click', function () {
+    $('poems-list').appendChild(poemItem({}));
+  });
+
+  function fillForm(c) {
+    c = c || {};
+    var hero = c.hero || {}, about = c.about || {}, closing = c.closing || {};
+    $('hero-hello').value = hero.hello || '';
+    $('hero-name').value = hero.name || '';
+    $('hero-calligraphy').value = hero.calligraphy || '';
+    $('hero-intro').value = hero.intro || '';
+    $('hero-vertical').value = hero.verticalText || '';
+    var paras = $('about-paragraphs');
+    paras.innerHTML = '';
+    (Array.isArray(about.paragraphs) ? about.paragraphs : []).forEach(function (p) {
+      paras.appendChild(paragraphItem(p));
+    });
+    $('about-tags').value = (Array.isArray(about.tags) ? about.tags : []).join('，');
+    var projects = $('projects-list');
+    projects.innerHTML = '';
+    (Array.isArray(c.projects) ? c.projects : []).forEach(function (p) {
+      projects.appendChild(projectItem(p));
+    });
+    var poems = $('poems-list');
+    poems.innerHTML = '';
+    (Array.isArray(c.poems) ? c.poems : []).forEach(function (p) {
+      poems.appendChild(poemItem(p));
+    });
+    $('closing-calligraphy').value = closing.calligraphy || '';
+    $('closing-text').value = closing.text || '';
+  }
+
+  function collectForm() {
+    function val(item, sel) {
+      var el = item.querySelector(sel);
+      return el ? el.value.trim() : '';
+    }
+    var paragraphs = [];
+    document.querySelectorAll('.paragraph-item .f-paragraph').forEach(function (t) {
+      if (t.value.trim()) paragraphs.push(t.value.trim());
+    });
+    var tags = $('about-tags').value.split(/[,，、]/)
+      .map(function (s) { return s.trim(); }).filter(Boolean);
+    var projects = [];
+    document.querySelectorAll('.project-item').forEach(function (item) {
+      var meta = [val(item, '.f-meta1'), val(item, '.f-meta2')].filter(Boolean);
+      projects.push({
+        title: val(item, '.f-title'),
+        description: val(item, '.f-description'),
+        meta: meta
+      });
+    });
+    var poems = [];
+    document.querySelectorAll('.poem-item').forEach(function (item) {
+      var lines = val(item, '.f-lines').split('\n')
+        .map(function (s) { return s.trim(); }).filter(Boolean);
+      poems.push({
+        title: val(item, '.f-title'),
+        author: val(item, '.f-author'),
+        lines: lines,
+        note: val(item, '.f-note')
+      });
+    });
+    return {
+      hero: {
+        hello: $('hero-hello').value.trim(),
+        name: $('hero-name').value.trim(),
+        calligraphy: $('hero-calligraphy').value.trim(),
+        intro: $('hero-intro').value.trim(),
+        verticalText: $('hero-vertical').value.trim()
+      },
+      about: { paragraphs: paragraphs, tags: tags },
+      projects: projects,
+      poems: poems,
+      closing: {
+        calligraphy: $('closing-calligraphy').value.trim(),
+        text: $('closing-text').value.trim()
+      }
+    };
+  }
+
+  function apiHeaders(token) {
+    return {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json'
+    };
+  }
+  $('btn-load').addEventListener('click', function () {
+    var token = getToken();
+    setStatus('load-status', '正在加载…', 'info');
+    if (!token) {
+      fetch('content.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+          currentSha = null;
+          fillForm(data);
+          setStatus('load-status', '已加载当前内容（预览模式）。保存发布前请先填入并保存 token，再重新点一次「加载当前内容」。', 'ok');
+        })
+        .catch(function (err) {
+          setStatus('load-status', '加载失败：' + err.message + '。请确认 content.json 已上传到仓库。', 'err');
+        });
+      return;
+    }
+    fetch(API_URL, { headers: apiHeaders(token) })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('token 无效或权限不足（HTTP ' + r.status + '），请检查 token 是否过期、是否授权了本仓库的 Contents 读写。');
+        if (r.status === 404) throw new Error('仓库里还没有 content.json（HTTP 404），请先按部署说明上传文件。');
+        if (!r.ok) throw new Error('GitHub 接口返回 HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        currentSha = data.sha;
+        var content = JSON.parse(b64decodeUtf8(data.content || ''));
+        fillForm(content);
+        setStatus('load-status', '已从 GitHub 加载当前内容，可以开始编辑了。', 'ok');
+      })
+      .catch(function (err) {
+        setStatus('load-status', '加载失败：' + err.message, 'err');
+      });
+  });
+
+  $('editor').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var token = getToken();
+    if (!token) {
+      setStatus('publish-status', '还没有 token：请先在上方填入 token 并保存，再点「加载当前内容」，然后发布。', 'err');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (!currentSha) {
+      setStatus('publish-status', '还没拿到文件版本信息：请先点上方「加载当前内容」（带 token 加载），再发布。', 'err');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    var btn = $('btn-publish');
+    btn.disabled = true;
+    setStatus('publish-status', '正在保存到 GitHub…', 'info');
+    var body = {
+      message: 'Update site content via admin',
+      content: b64encodeUtf8(JSON.stringify(collectForm(), null, 2) + '\n'),
+      sha: currentSha
+    };
+    fetch(API_URL, {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, apiHeaders(token)),
+      body: JSON.stringify(body)
+    })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('token 无效或权限不足（HTTP ' + r.status + '），请检查 token。');
+        if (r.status === 409) throw new Error('文件已被其他修改更新（HTTP 409），请重新点「加载当前内容」后再改。');
+        if (!r.ok) throw new Error('GitHub 接口返回 HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && data.content && data.content.sha) currentSha = data.content.sha;
+        setStatus('publish-status', '保存成功！网站约 1 分钟后更新，刷新主页即可看到新内容。', 'ok');
+      })
+      .catch(function (err) {
+        setStatus('publish-status', '保存失败：' + err.message, 'err');
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
